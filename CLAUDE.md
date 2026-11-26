@@ -107,6 +107,14 @@ hot reload: mất trạng thái đang mở (trang, hộp thoại). `--no-watch` 
 
 - Rust stable (≥ 1.99; `init.sh` tự cài / nâng), MSVC Build Tools + Windows SDK trên Windows; Linux: `init.sh` tự cài mọi gói hệ thống (apt). Repo con: `git -C <repo> …`.
 - Repo gốc commit theo đường dẫn: `git commit -- <paths>` (tránh kéo tệp người khác đã stage).
+- ⚠️ **Mã chỉ một OS gọi ⇒ gắn cùng `#[cfg(target_os = …)]` như chỗ gọi** (lỗi lặp lại nhiều lần: sửa trên một OS, build
+  OS khác ra cảnh báo `dead_code` / `unused_imports`, vd Groovex 26/11/2026: `ShellEvent::OpenAbout`, `open_about`,
+  `open_settings` chỉ menu macOS dùng mà không có cfg ⇒ build Windows cảnh báo). Mỗi khi thêm / sửa chỗ gọi nằm trong khối
+  `cfg(target_os)`, hoặc gỡ chỗ gọi cuối cùng ở một OS: grep mọi chỗ dùng của hàm, biến thể enum, hằng, `use`, field được
+  đụng tới — cái nào mọi chỗ dùng đều nằm trong cùng cfg thì định nghĩa cũng mang cfg đó (kể cả nhánh `match` của biến thể,
+  `use` chỉ OS đó cần). Không `#[allow(dead_code)]` / `#[allow(unused)]` để che, không xoá mã của OS khác. Chỉ build được
+  OS đang chạy ⇒ ghi trong báo cáo cuối "chưa build <OS khác>" khi đã đụng mã có cfg; build phát hành (`build.*`) phải
+  không còn cảnh báo nào.
 - Chủ dự án xem tay — **`start.sh`** (macOS / Linux / Git Bash); `pwsh start.ps1 …` chỉ là lớp bọc tìm Git Bash rồi
   chuyển nguyên đối số sang `start.sh` (không gọi `bash` trần: trên Windows là WSL). `start.sh` gốc chỉ hỏi / định tuyến, việc
   thật ở `<repo>/start.sh` của từng app (chạy thẳng được, cả từ worktree `.claude/worktrees/<repo>-w<N>` ⇒ code worktree, build

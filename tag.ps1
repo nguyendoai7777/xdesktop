@@ -12,7 +12,7 @@
 # (hoặc còn khung mẫu có dòng `<!-- release-note: … -->`) thì script TỰ SINH từ tiêu đề commit kể từ tag trước rồi tag luôn, không
 # dừng (chủ dự án 13/11/2026). Tệp đi kèm commit nâng version và làm nội dung tag.
 param(
-    [ValidateSet('fastcast', 'materiant', 'groove', 'ferry')] [string[]] $Project,
+    [ValidateSet('fastcast', 'materiant', 'groove', 'ferry', 'cutline')] [string[]] $Project,
     [Alias('p')] [switch] $Patch,
     [switch] $Minor,
     [switch] $Major,
@@ -74,9 +74,9 @@ function Select-Checklist([string] $Title, [string[]] $Ids, [string[]] $Labels) 
 if (@($Patch, $Minor, $Major, $Current).Where({ $_ }).Count -gt 1) { throw 'Chỉ chọn một trong -p, --minor, --major, --current.' }
 if (-not ($Patch -or $Minor -or $Major -or $Current)) { $Patch = $true }
 
-$ids = 'fastcast', 'materiant', 'groove', 'ferry'
+$ids = 'fastcast', 'materiant', 'groove', 'ferry', 'cutline'
 if (-not $Project -and -not [Console]::IsInputRedirected) {
-    $Project = Select-Checklist 'Đánh tag cho project nào:' $ids @('fastcast', 'materiant', 'Groovex (groove)', 'Ferry (ferry)')
+    $Project = Select-Checklist 'Đánh tag cho project nào:' $ids @('fastcast', 'materiant', 'Groovex (groove)', 'Ferry (ferry)', 'cutline')
 }
 if (-not $Project) {
     # Stdin là pipe (mintty của Git Bash, script): không đọc được phím lẻ ⇒ gõ số; hết stdin thì lấy mặc định.
@@ -85,17 +85,18 @@ if (-not $Project) {
     Write-Host '  [2] materiant'
     Write-Host '  [3] groove'
     Write-Host '  [4] ferry'
+    Write-Host '  [5] cutline'
     while (-not $Project) {
         Write-Host -NoNewline 'Chọn (nhiều project thì cách bằng dấu phẩy): '
         $answer = [Console]::In.ReadLine()
         if ([string]::IsNullOrWhiteSpace($answer)) { $answer = '1' }
         $picks = @($answer -split '[,\s]+' | Where-Object { $_ })
-        if ($picks | Where-Object { $_ -notin '1', '2', '3', '4' }) { Write-Host 'Nhập 1, 2, 3, 4 hoặc vd 1,2.'; continue }
+        if ($picks | Where-Object { $_ -notin '1', '2', '3', '4', '5' }) { Write-Host 'Nhập 1, 2, 3, 4, 5 hoặc vd 1,2.'; continue }
         $Project = @($picks | ForEach-Object { $ids[[int]$_ - 1] })
     }
 }
 # materiant trước: app có commit cập nhật lock thì tag của app chứa luôn commit đó.
-$order = @('materiant', 'fastcast', 'groove', 'ferry' | Where-Object { $_ -in $Project })
+$order = @('materiant', 'fastcast', 'groove', 'ferry', 'cutline' | Where-Object { $_ -in $Project })
 
 # Khung mẫu cũ còn dòng này ⇒ coi như chưa viết, tự sinh lại.
 $notesMarker = '<!-- release-note: điền xong thì xoá dòng này -->'
@@ -180,7 +181,7 @@ foreach ($name in $order) {
         Invoke-Git $repo commit --quiet -m "release: $tag" -- Cargo.toml Cargo.lock "release-notes/$tag.md"
         # App build bằng `--locked`, ghi cả version của materiant trong lock.
         if ($name -eq 'materiant') {
-            foreach ($app in 'fastcast', 'groove', 'ferry') {
+            foreach ($app in 'fastcast', 'groove', 'ferry', 'cutline') {
                 $appRepo = Join-Path $PSScriptRoot $app
                 if (-not (Test-Path -LiteralPath (Join-Path $appRepo '.git'))) { continue }
                 git -C $appRepo diff --quiet -- Cargo.lock

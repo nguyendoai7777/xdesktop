@@ -5,6 +5,7 @@
 /groove/
 /cloud/
 /ferry/
+/cutline/
 
 # Bản build do build.ps1 / build.sh sinh
 /release/

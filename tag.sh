@@ -84,7 +84,7 @@ done
 [ -n "$bump" ] || bump=patch
 
 if [ -z "$projects" ] && [ -t 0 ]; then
-  select_checklist 'Đánh tag cho project nào:' 'fastcast|fastcast' 'groove|Groovex (groove)' 'ferry|Ferry (ferry)' 'cutline|cutline' 'materiant|materiant'
+  select_checklist 'Đánh tag cho project nào:' 'fastcast|fastcast' 'groove|Groovex (groove)' 'ferry|Ferry (ferry)' 'pix|pix' 'materiant|materiant'
   projects="$selected"
 fi
 if [ -z "$projects" ]; then
@@ -94,7 +94,7 @@ if [ -z "$projects" ]; then
   echo '  [2] materiant'
   echo '  [3] groove'
   echo '  [4] ferry'
-  echo '  [5] cutline'
+  echo '  [5] pix'
   while [ -z "$projects" ]; do
     printf 'Chọn (nhiều project thì cách bằng dấu phẩy): '
     read -r answer || answer=""
@@ -105,7 +105,7 @@ if [ -z "$projects" ]; then
         2) projects="$projects materiant" ;;
         3) projects="$projects groove" ;;
         4) projects="$projects ferry" ;;
-        5) projects="$projects cutline" ;;
+        5) projects="$projects pix" ;;
         *) echo 'Nhập 1, 2, 3, 4, 5 hoặc vd 1,2.'; projects=""; break ;;
       esac
     done
@@ -114,12 +114,12 @@ fi
 
 # materiant trước: app có commit cập nhật lock thì tag của app chứa luôn commit đó.
 order=""
-for name in materiant fastcast groove ferry cutline; do
+for name in materiant fastcast groove ferry pix; do
   case " $projects " in *" $name "*) order="$order $name" ;; esac
 done
 for name in $projects; do
   case "$name" in
-    fastcast|materiant|groove|ferry|cutline) ;;
+    fastcast|materiant|groove|ferry|pix) ;;
     *) echo "Project không hợp lệ: $name" >&2; exit 2 ;;
   esac
 done
@@ -196,7 +196,7 @@ for name in $order; do
     git -C "$repo" commit --quiet -m "release: $tag" -- Cargo.toml Cargo.lock "release-notes/$tag.md"
     # App build bằng `--locked`, ghi cả version của materiant trong lock.
     if [ "$name" = materiant ]; then
-      for app in fastcast groove ferry cutline; do
+      for app in fastcast groove ferry pix; do
         [ -d "$root/$app/.git" ] || continue
         git -C "$root/$app" diff --quiet -- Cargo.lock || { echo "$app/Cargo.lock đang có sửa dở, chưa cập nhật materiant." >&2; exit 1; }
         (cd "$root/$app" && cargo update -p materiant --offline --quiet)

@@ -4,7 +4,7 @@
 # 1. Nối memory của Claude trên máy này vào .claude/memory (track trong git) bằng junction.
 # 2. Clone repo của project được chọn (bảng $repos, $projects); repo đã có thì giữ nguyên, không pull.
 # 3. Soát công cụ.
-param([ValidateSet('fastcast', 'materiant', 'groove', 'cloud', 'ferry')] [string[]] $Project)
+param([ValidateSet('fastcast', 'materiant', 'groove', 'cloud', 'ferry', 'pix')] [string[]] $Project)
 $ErrorActionPreference = 'Stop'
 [Console]::OutputEncoding = [System.Text.Encoding]::UTF8
 $root = $PSScriptRoot
@@ -60,6 +60,8 @@ $repos = [ordered]@{
     'cloud'     = 'https://github.com/nguyendoai7777/desktop-server.git'
     # App khay gửi tệp / thư mục sang điện thoại qua WiFi (W-1); thư mục và remote đều tên `ferry`.
     'ferry'     = 'https://github.com/nguyendoai7777/ferry.git'
+    # App cắt / ghép video Pix (D-29); không dùng server chung.
+    'pix'       = 'https://github.com/nguyendoai7777/pix.git'
 }
 # App dùng server chung `cloud` (D-24): init app ⇒ kéo cloud theo + tạo khung env của app trong cloud/env/. App mới lên
 # server: `node cloud/tools/new-app.mjs <app>` rồi thêm tên vào đây (và `cloud_apps` của init.sh).
@@ -72,13 +74,15 @@ $projects = [ordered]@{
     'groove'    = Get-Pulls 'groove'
     'cloud'     = @('cloud')
     'ferry'     = Get-Pulls 'ferry'
+    'pix'       = Get-Pulls 'pix'
 }
 $labels = @(
     "fastcast   (kéo $((Get-Pulls 'fastcast') -join ' + '))",
     'materiant  (chỉ thư viện UI)',
     "groove     (kéo $((Get-Pulls 'groove') -join ' + '))",
     'cloud      (server chung mọi app: tài khoản, license, đồng bộ)',
-    "ferry      (kéo $((Get-Pulls 'ferry') -join ' + '))"
+    "ferry      (kéo $((Get-Pulls 'ferry') -join ' + '))",
+    "pix        (kéo $((Get-Pulls 'pix') -join ' + '))"
 )
 
 # ↑ ↓ di chuyển, Space tích / bỏ, Enter xác nhận. Vẽ lại tại chỗ bằng mã ANSI, phải có ít nhất một mục được tích.
@@ -130,12 +134,13 @@ if (-not $Project) {
     Write-Host "  [3] $($labels[2])"
     Write-Host "  [4] $($labels[3])"
     Write-Host "  [5] $($labels[4])"
+    Write-Host "  [6] $($labels[5])"
     while (-not $Project) {
         Write-Host -NoNewline 'Chọn (nhiều project thì cách bằng dấu phẩy): '
         $answer = [Console]::In.ReadLine()
         if ([string]::IsNullOrWhiteSpace($answer)) { $answer = '1' }
         $picks = @($answer -split '[,\s]+' | Where-Object { $_ })
-        if ($picks | Where-Object { $_ -notin '1', '2', '3', '4', '5' }) { Write-Host 'Nhập 1–5 hoặc nhiều số như 1,4.'; continue }
+        if ($picks | Where-Object { $_ -notin '1', '2', '3', '4', '5', '6' }) { Write-Host 'Nhập 1–6 hoặc nhiều số như 1,4.'; continue }
         $Project = @($picks | ForEach-Object { @($projects.Keys)[[int]$_ - 1] })
     }
 }

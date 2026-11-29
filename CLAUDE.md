@@ -11,7 +11,7 @@ mục con (không submodule). File này chỉ giữ định tuyến + luật chu
 | **cloud** (server chung mọi app: tài khoản, license, đồng bộ, lưu tệp — D-24) | `cloud/` — Rust axum + Postgres (sqlx); staging trên `ssh xbds-staging` (dùng chung với xbds, luật ở `cloud/CLAUDE.md`); task nằm ở `fastcast/plan/gd5_*`; remote `desktop-server` | `cloud/CLAUDE.md` |
 | **groove** (trình phát nhạc **Groovex** — G-9, viết lại từ Tauri + Vue sang Rust + GPUI, G-1) | `groove/` — lộ trình `groove/ROADMAP.md`, task `groove/plan/groove-gd1_*.md`; bản Tauri đã gỡ 09/11/2026, mã cũ ở tag `tauri-final` | `groove/CLAUDE.md`, skill `/groove` |
 | **ferry** (app khay gửi tệp / thư mục sang app điện thoại `video-player` qua WiFi — W-1, W-5) | `ferry/` — hợp đồng `ferry/PROTOCOL.md`, lộ trình `ferry/ROADMAP.md`, task `ferry/plan/ferry-gd1_*.md` | `ferry/CLAUDE.md`, skill `/ferry` |
-| **pix** (app cắt / ghép video **Pix** — đổi từ tên tạm Cutline 27/11/2026, D-29; GĐ1 Windows: tua từng khung, chọn vùng bỏ, kéo thả đổi thứ tự, xuất MP4 / MOV; GĐ2 chế độ Studio chèn hiệu ứng — P-1) | `pix/` — lộ trình `pix/ROADMAP.md`, task `pix/plan/pix-gd<N>_*.md` (GĐ1–GĐ7 đóng 29/11/2026 — GĐ5 thêm tab Audio, P-2; GĐ8 port macOS / Linux, P-3: phần chung xong, còn lại chờ máy); chưa có remote | `pix/CLAUDE.md` |
+| **pix** (app cắt / ghép video **Pix** — đổi từ tên tạm Cutline 27/11/2026, D-29; GĐ1 Windows: tua từng khung, chọn vùng bỏ, kéo thả đổi thứ tự, xuất MP4 / MOV; GĐ2 chế độ Studio chèn hiệu ứng — P-1) | `pix/` — lộ trình `pix/ROADMAP.md`, task `pix/plan/pix-gd<N>_*.md` (GĐ1–GĐ7 đóng 29/11/2026 — GĐ5 thêm tab Audio, P-2; GĐ8 port macOS / Linux, P-3: phần chung xong, còn lại chờ máy); remote `pix` | `pix/CLAUDE.md` |
 | **trang giới thiệu từng app** (Astro tĩnh, `<app>.sandtechs.com`) | **workspace riêng, ngoài repo này**: `E:\codex\sandtechs/sites/<app>` (vd `sites/fastcast`, `sites/groovex`) — giao việc bằng session có cwd đó, không sửa từ session xdesktop | `E:\codex\sandtechs\CLAUDE.md` |
 
 Mỗi session làm một app: `/fastcast`, `/groove`, `/ferry` nạp đúng ngữ cảnh của app đó và không quét app kia.
@@ -62,8 +62,8 @@ pwsh init.ps1      # Windows
 bash init.sh       # macOS / Ubuntu (Git Bash trên Windows tự đá sang init.ps1)
 ```
 
-Idempotent, chạy lại lúc nào cũng được: nối memory, hỏi init project nào (fastcast, materiant, groove, cloud — chọn được nhiều)
-rồi clone repo còn thiếu (fastcast, groove kéo cả materiant; app dùng server chung — bảng `cloud_apps` / `$cloudApps` trong
+Idempotent, chạy lại lúc nào cũng được: nối memory, hỏi init project nào (fastcast, materiant, groove, cloud, ferry, pix — chọn được nhiều)
+rồi clone repo còn thiếu (fastcast, groove, ferry, pix kéo cả materiant; app dùng server chung — bảng `cloud_apps` / `$cloudApps` trong
 `init.*`, hiện là fastcast, groove, ferry — kéo thêm `cloud` (remote `desktop-server`) và tạo khung `cloud/env/<app>-dev.env`, `<app>.env`
 (biến trống, `node cloud/tools/new-app.mjs --env-only`); chọn `cloud` = server + khung env của mọi app dùng nó; repo có rồi
 thì không đụng; remote của materiant tên `materiant-rust`; giá trị bí mật của cloud — `.env`, `env/`, `secrets/` — không theo

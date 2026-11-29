@@ -8,7 +8,8 @@
 #   bash build.sh --pro                                       # = --plan=pro: fastcast mở sẵn Pro để nghiệm thu (D-23), tên có `_pro`
 # Mọi cờ khác --project chuyển nguyên sang `<repo>/build.sh` (xem đầu tệp đó). Ra release/<app>/<app>_<version>_<os>_<arch>
 # [_avx2][_pro][_draft].<đuôi> (vd. fastcast_0.1.4_linux_amd64.deb, ferry_0.1.0_linux_amd64.deb; macOS kèm Fastcast.app / Ferry.app); materiant ra
-# release/materiant/materiant-docs; pix (GĐ1 chỉ Windows) ra release/pix/pix_<version>_win_x64_{setup.exe,portable.zip}. Chỉ build được cho OS đang chạy. Git Bash trên Windows: script của project đá sang build.ps1.
+# release/materiant/materiant-docs; pix ra release/pix/pix_<version>_win_x64_{setup.exe,portable.zip} (Windows), Pix.app +
+# pix_<version>_macos_<arm64|x64>.dmg (macOS, --project pix --arch arm64|x64). Chỉ build được cho OS đang chạy. Git Bash trên Windows: script của project đá sang build.ps1.
 set -euo pipefail
 root="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 . "$root/tools/script-lib.sh"
@@ -18,7 +19,7 @@ while [ $# -gt 0 ]; do
   case "$1" in
     --project) project="${2:-}"; shift 2 || { echo "--project cần giá trị: fastcast, groove, ferry, pix, materiant" >&2; exit 1; } ;;
     --project=*) project="${1#--project=}"; shift ;;
-    # Không có --project mà có --os / --arch / --chip / plan ⇒ fastcast (groove trên macOS cũng nhận --arch / --chip: cần --project groove).
+    # Không có --project mà có --os / --arch / --chip / plan ⇒ fastcast (groove / ferry / pix trên macOS cũng nhận --arch / --chip: cần --project <tên>).
     --os|--arch|--chip|--plan) fastcast_only=1; forward+=("$1" "${2:-}"); shift 2 || shift ;;
     --pro|--free|--plan=*) fastcast_only=1; forward+=("$1"); shift ;;
     *) forward+=("$1"); shift ;;

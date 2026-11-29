@@ -12,3 +12,4 @@
 - [Không có Python](feedback-no-python-use-node.md) — script phụ viết bằng Node.js hoặc pwsh / bash, mọi máy đều có Node
 - [Chỉ trong workspace](feedback-workspace-only-files.md) — không đọc / ghi ngoài xdesktop (notes folder, /tmp); bằng chứng vào .ignores/ (gitignore)
 - [Trả lời tiếng Việt](feedback-reply-in-vietnamese.md) — mọi báo cáo / tóm tắt bằng tiếng Việt, không trôi sang tiếng Anh sau nén context
+- [Worktree dùng chung](worktree-shared-check-branch.md) — session khác có thể đổi nhánh trong cùng worktree: soát nhánh, chỉ add đúng tệp mình sửa

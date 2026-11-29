@@ -22,7 +22,8 @@ shared="$root/.claude/memory"
 mkdir -p "$shared"
 
 if [ -L "$machine_dir" ]; then
-  if [ "$(cd "$machine_dir" && pwd -P)" = "$(cd "$shared" && pwd -P)" ]; then
+  # So theo inode (-ef), không so chuỗi: macOS không phân biệt hoa thường nên `working` / `Working` là một thư mục.
+  if [ "$machine_dir" -ef "$shared" ]; then
     echo "✓ memory: đã nối $machine_dir → $shared"
   else
     echo "⚠ memory: $machine_dir đang nối chỗ khác — gỡ symlink đó rồi chạy lại." >&2

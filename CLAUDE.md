@@ -131,7 +131,7 @@ hot reload: mất trạng thái đang mở (trang, hộp thoại). `--no-watch` 
 Làm trên nhánh `claude/<task>` trong một **worktree cố định** (D-18: `.claude/worktrees/<repo>-w<N>` của repo gốc, build ở
 `<repo>/target/w<N>`, không xoá, task sau dùng lại cả mã lẫn cache build) là chuyện của Claude; chủ dự án chỉ nhìn `master`.
 Hết task: kiểm xanh (`cargo build`, `cargo clippy --all-targets -- -D warnings`, `cargo test`,
-`cargo deny check licenses`; fastcast thay `cargo test` bằng `node tools/test-affected.mjs` — chỉ test phần đổi + phần
+`cargo deny check licenses`, `node <gốc>/tools/check-size.mjs` — trần cỡ tệp D-31; fastcast thay `cargo test` bằng `node tools/test-affected.mjs` — chỉ test phần đổi + phần
 phụ thuộc, cả bộ để lúc đóng giai đoạn / trước tag / build bản phát hành, D-26) → commit hết trên nhánh (mở đầu bằng mã
 task) → **lịch sử thẳng (D-12)**: `git -C <worktree> rebase master` → kiểm xanh lại → `git -C <repo> merge --ff-only
 claude/<task>` (từ chối thì rebase lại, không merge thường; không merge `master` vào nhánh) → trả worktree về rảnh

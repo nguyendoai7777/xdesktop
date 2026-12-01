@@ -70,6 +70,17 @@ Plan mới viết có thể để 2b / 6 ở dạng gạch nghiệm thu — run-
 | Phụ thuộc mới | ≤ 2 crate; vào `daemon` / `core` ⇒ đo RAM daemon trước / sau |
 | Thông điệp IPC mới | ≤ 4 |
 
+### 2b. Cỡ tệp + hàm (D-31)
+
+- Tệp `.rs` ≤ **500 dòng** (không tính khối `#[cfg(test)]` cuối tệp), tệp test (`tests/`, `tests.rs`) ≤ **800**; bỏ qua
+  `vendor/`, `spikes/`. Soát: `node <gốc>/tools/check-size.mjs` (đứng ở gốc ⇒ mọi repo; trong repo / worktree ⇒ repo đó).
+- Tệp vượt trần từ trước có mốc ở `<repo>/size-baseline.json`: **không được dài thêm**. Task cần thêm dòng vào tệp đó ⇒
+  trước hết tách một khối theo trách nhiệm sang module con (commit riêng trong task; dòng chỉ dời chỗ không tính vào trần
+  900 dòng mới), rồi mới sửa. Tệp ngắn đi ⇒ `--update` siết mốc, commit `size-baseline.json` cùng task. Không thêm tệp mới
+  vào mốc bằng tay, không `--init` lại.
+- Hàm ≤ **80 dòng** cho hàm mới / hàm viết lại (soát khi đọc diff; chưa bật clippy `too_many_lines` vì mã cũ còn nhiều hàm
+  dài — riêng hàm `render` dựng cây UI GPUI được dài hơn nếu chỉ là khai báo bố cục, phần logic tách hàm).
+
 Nửa sau của session dài là chỗ chất lượng tụt; một task tràn sang session sau tốn hơn hai task gọn. Tách theo **lát
 dọc** chạy được ngay (một tính năng từ phím tắt tới pixel), không theo tầng ngang.
 
@@ -83,7 +94,7 @@ dọc** chạy được ngay (một tính năng từ phím tắt tới pixel), k
 | **Tay** `[owner-qa]` | Chủ dự án kiểm thứ máy không tự kiểm được: nhìn bằng mắt, nhiều màn khác DPI / Hz, bộ gõ tiếng Việt, khởi động lại máy, macOS / Ubuntu. Ghi rõ bước + kết quả mong đợi |
 
 Lệnh soát xanh mỗi repo: `cargo build`, `cargo clippy --all-targets -- -D warnings`, `cargo test`,
-`cargo deny check licenses` (chạy với cwd = worktree của task). **fastcast** (D-26): thay `cargo test` bằng
+`cargo deny check licenses`, `node <gốc>/tools/check-size.mjs` (trần cỡ tệp, D-31 — mục 2b) (chạy với cwd = worktree của task). **fastcast** (D-26): thay `cargo test` bằng
 `node tools/test-affected.mjs` (test phần đổi + phần phụ thuộc, `--dry-run` xem trước); cả bộ `cargo test` chỉ lúc đóng
 giai đoạn, trước tag / build bản phát hành, hoặc khi đổi materiant / GPUI vá (`--all`). Task thêm tính năng / tệp test
 mới ⇒ thêm dòng vào bảng đầu `fastcast/tools/test-affected.mjs`; case `[opus-run]` của task vẫn chạy như cũ.

@@ -39,8 +39,9 @@ Thư mục model (tên cố định) có `manifest.toml` (= sổ), `onnx/…`, t
 `fetch-ocr-models.*` (mà `init-ocr.*` và `build.*` gọi) thử lần lượt, nguồn nào hỏng hay lệch sha thì sang nguồn kế:
 
 1. Thư mục model đã có thư viện khớp sổ + `onnxruntime-licenses/` ⇒ không làm gì.
-2. Gói chép tay `fastcast/spikes/ocr/fastcast-onnxruntime-1.31.1-<os>-<arch>.tar.gz` (+ `.sha256`), `<os>-<arch>` là
-   `linux-x64` / `windows-x64` / `macos-arm64` — không cần mạng.
+2. Gói chép tay `fastcast-onnxruntime-1.31.1-<os>-<arch>.tar.gz` (+ `.sha256`), `<os>-<arch>` là `linux-x64` / `windows-x64` /
+   `macos-arm64` — không cần mạng. Tìm ở `fastcast/spikes/ocr/` trước, không có thì ở **gốc workspace** (bản lưu trữ của chủ
+   dự án, cả ba OS, xuất từ NuGet 01/12/2026; chạy từ worktree cũng tìm về gốc này).
 3. NuGet `Microsoft.ML.OnnxRuntime` 1.31.1 (một gói ~160 MB cho mọi OS, sha256 ghim). Linux x64 và Windows x64 trùng byte
    bản GitHub cũ; macOS arm64: sổ đổi sang dylib bản NuGet ngày 01/12/2026 (Microsoft ký Developer ID, bản GitHub ký ad-hoc).
    Mac Intel không có bản 1.31.1 nào ⇒ OCR chỉ có trên Apple silicon.
@@ -48,7 +49,9 @@ Thư mục model (tên cố định) có `manifest.toml` (= sổ), `onnx/…`, t
 5. Hết nguồn ⇒ báo lỗi, in đúng thư mục để chép gói (bước 2) hoặc chỗ giải nén (thư mục model), rồi chạy lại lệnh build /
    `init-ocr`.
 
-Gói runtime để lưu trữ / chép tay: `export-ocr` ra kèm `release/fastcast/fastcast-onnxruntime-<ver>-<os>-<arch>.tar.gz` khi thư
+Bản lưu trữ ở gốc workspace: ba gói `fastcast-onnxruntime-1.31.1-{linux-x64,windows-x64,macos-arm64}.tar.gz` + `.sha256`,
+thư viện lấy từ nupkg `Microsoft.ML.OnnxRuntime` 1.31.1 (sha256 nupkg ghim), mỗi thư viện khớp `[[runtime]]` của sổ, kèm
+`onnxruntime-licenses/` (LICENSE + ThirdPartyNotices.txt). Gói runtime để lưu trữ / chép tay khác: `export-ocr` ra kèm `release/fastcast/fastcast-onnxruntime-<ver>-<os>-<arch>.tar.gz` khi thư
 mục model có thư viện khớp sổ (gói chứa thư viện + `onnxruntime-licenses/`, giải nén thẳng vào thư mục model được). Chủ dự
 án giữ bản lưu trữ của từng OS (`linux-x64`, `windows-x64`, `macos-arm64`).
 

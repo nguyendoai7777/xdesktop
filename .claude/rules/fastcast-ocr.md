@@ -42,14 +42,15 @@ Thư mục model (tên cố định) có `manifest.toml` (= sổ), `onnx/…`, t
 2. Gói chép tay `fastcast/spikes/ocr/fastcast-onnxruntime-1.31.1-<os>-<arch>.tar.gz` (+ `.sha256`), `<os>-<arch>` là
    `linux-x64` / `windows-x64` / `macos-arm64` — không cần mạng.
 3. NuGet `Microsoft.ML.OnnxRuntime` 1.31.1 (một gói ~160 MB cho mọi OS, sha256 ghim). Linux x64 và Windows x64 trùng byte
-   với sổ; **macOS arm64 lệch sổ** (dylib khác bản GitHub) nên trên Mac bước này bị từ chối.
-4. GitHub releases (dự phòng, phòng khi Microsoft mở lại).
+   bản GitHub cũ; macOS arm64: sổ đổi sang dylib bản NuGet ngày 01/12/2026 (Microsoft ký Developer ID, bản GitHub ký ad-hoc).
+   Mac Intel không có bản 1.31.1 nào ⇒ OCR chỉ có trên Apple silicon.
+4. GitHub releases (dự phòng, phòng khi Microsoft mở lại; trên Mac dylib GitHub lệch sổ nên bị từ chối).
 5. Hết nguồn ⇒ báo lỗi, in đúng thư mục để chép gói (bước 2) hoặc chỗ giải nén (thư mục model), rồi chạy lại lệnh build /
    `init-ocr`.
 
 Gói runtime để lưu trữ / chép tay: `export-ocr` ra kèm `release/fastcast/fastcast-onnxruntime-<ver>-<os>-<arch>.tar.gz` khi thư
 mục model có thư viện khớp sổ (gói chứa thư viện + `onnxruntime-licenses/`, giải nén thẳng vào thư mục model được). Chủ dự
-án giữ bản lưu trữ của từng OS; Mac cần chép từ máy Mac đã có runtime.
+án giữ bản lưu trữ của từng OS (`linux-x64`, `windows-x64`, `macos-arm64`).
 
 ## Lấy model trên máy mới
 

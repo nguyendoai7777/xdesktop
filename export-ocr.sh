@@ -1,8 +1,11 @@
 #!/usr/bin/env bash
 # Nén model OCR để chép sang máy khác (model không nằm trong git): ra release/fastcast/fastcast-ocr-models.tar.gz + .sha256.
-# Chỉ lấy model, sổ và giấy phép; bỏ thư viện ONNX Runtime vì nó theo OS (.dll / .dylib / .so).
+# Gói model chỉ lấy model, sổ và giấy phép; thư viện ONNX Runtime theo OS (.dll / .dylib / .so) nên đi gói riêng
+# fastcast-onnxruntime-<ver>-<os>-<arch>.tar.gz (+ .sha256) khi thư mục model có runtime khớp sổ — lưu trữ / chép tay khi
+# không tải được (github.com/microsoft/onnxruntime bị khoá từ 11/2026).
 #   bash export-ocr.sh [thư mục model]      # mặc định fastcast/target/release/models
-# Máy nhận: mkdir -p fastcast/target/release/models && tar -xzf fastcast-ocr-models.tar.gz -C fastcast/target/release/models
+# Máy nhận: chép các gói vào fastcast/spikes/ocr/ rồi `bash fastcast/spikes/ocr/init-ocr.sh` (Windows: init-ocr.ps1) —
+# gói runtime đúng OS ở đó được dùng trước khi tải mạng.
 set -eu
 root="$(cd "$(dirname "$0")" && pwd)"
 src="${1:-$root/fastcast/target/release/models}"
@@ -35,3 +38,19 @@ tar -czf "$out/$name" -C "$src" "${parts[@]}"
 
 echo "Xong: $out/$name ($(du -h "$out/$name" | cut -f1))"
 cat "$out/$name.sha256"
+
+# Gói runtime: thư viện của OS đang có trong thư mục model + giấy phép, soát theo `[[runtime]]` của sổ.
+case "$(uname -m)" in x86_64|amd64) arch=x64 ;; arm64|aarch64) arch=arm64 ;; *) arch="$(uname -m)" ;; esac
+for pair in libonnxruntime.so:linux onnxruntime.dll:windows libonnxruntime.dylib:macos; do
+  lib="${pair%%:*}"; os="${pair##*:}"
+  [ -f "$src/$lib" ] || continue
+  want="$(sed -nE "s/^file = \{ path = \"$lib\", sha256 = \"([0-9a-f]{64})\".*/\1/p" "$src/manifest.toml")"
+  [ -n "$want" ] && [ "$(sha "$src/$lib")" = "$want" ] || { echo "bỏ qua gói runtime: $lib lệch sổ" >&2; continue; }
+  [ -f "$src/onnxruntime-licenses/LICENSE" ] || { echo "bỏ qua gói runtime: thiếu onnxruntime-licenses/" >&2; continue; }
+  ver="$(sed -nE 's/^version = "([0-9.]+)"$/\1/p' "$src/manifest.toml" | head -1)"
+  rt="fastcast-onnxruntime-$ver-$os-$arch.tar.gz"
+  tar -czf "$out/$rt" -C "$src" "$lib" onnxruntime-licenses
+  (cd "$out" && echo "$(sha "$rt")  $rt" > "$rt.sha256")
+  echo "Xong: $out/$rt ($(du -h "$out/$rt" | cut -f1))"
+  cat "$out/$rt.sha256"
+done

@@ -18,7 +18,7 @@ Model OCR không nằm trong git (78 MB, D-2: chỉ phát hành bản cài). Má
 | --- | --- | --- |
 | `fastcast-ocr` | exe con, UI bật khi cần, nói stdio, rảnh 60 s thì tự thoát | `fastcast/crates/ocr` (`src/main.rs` tìm thư mục model, `src/worker.rs` vòng stdio, `src/engine/` bộ dò + hai bộ đọc) |
 | Model ONNX | PP-OCRv6 small (dò + đọc), VietOCR (đọc tiếng Việt), int8 lẫn fp32 | sổ sha256 `fastcast/spikes/ocr/results/manifest.int8-mix.toml` (`[[model]]`) |
-| ONNX Runtime 1.31.1 | thư viện theo OS: `onnxruntime.dll` / `libonnxruntime.dylib` / `libonnxruntime.so`, bản chính thức của Microsoft | sổ trên, mục `[[runtime]]` (sha256 tệp thư viện); sha256 tệp nén ghim trong `fastcast/tools/fetch-ocr-models.sh` / `.ps1` |
+| ONNX Runtime 1.31.1 | thư viện theo OS: `onnxruntime.dll` / `libonnxruntime.dylib` / `libonnxruntime.so`, bản chính thức của Microsoft | sổ trên, mục `[[runtime]]` (sha256 tệp thư viện); sha256 tệp nén từng nguồn ghim trong `fastcast/tools/fetch-ocr-models.sh` / `.ps1` |
 
 Thư mục model (tên cố định) có `manifest.toml` (= sổ), `onnx/…`, thư viện ONNX Runtime, `onnxruntime-licenses/`.
 `fastcast-ocr` soát sha256 từng tệp theo sổ trước khi nạp, lệch là từ chối ⇒ **không ký lại / sửa thư viện ONNX**.
@@ -33,6 +33,24 @@ Thư mục model (tên cố định) có `manifest.toml` (= sổ), `onnx/…`, t
 | macOS `.app` | `Fastcast.app/Contents/Resources/models/` |
 | Linux `.deb` | `/opt/fastcast/models/`; exe build tay không có `models/` cạnh nó thì cũng mượn chỗ này |
 
+## ONNX Runtime lấy từ đâu
+
+`github.com/microsoft/onnxruntime` bị Microsoft khoá sau đợt tấn công chuỗi cung ứng trên GitHub (11/2026, mọi URL trả 404).
+`fetch-ocr-models.*` (mà `init-ocr.*` và `build.*` gọi) thử lần lượt, nguồn nào hỏng hay lệch sha thì sang nguồn kế:
+
+1. Thư mục model đã có thư viện khớp sổ + `onnxruntime-licenses/` ⇒ không làm gì.
+2. Gói chép tay `fastcast/spikes/ocr/fastcast-onnxruntime-1.31.1-<os>-<arch>.tar.gz` (+ `.sha256`), `<os>-<arch>` là
+   `linux-x64` / `windows-x64` / `macos-arm64` — không cần mạng.
+3. NuGet `Microsoft.ML.OnnxRuntime` 1.31.1 (một gói ~160 MB cho mọi OS, sha256 ghim). Linux x64 và Windows x64 trùng byte
+   với sổ; **macOS arm64 lệch sổ** (dylib khác bản GitHub) nên trên Mac bước này bị từ chối.
+4. GitHub releases (dự phòng, phòng khi Microsoft mở lại).
+5. Hết nguồn ⇒ báo lỗi, in đúng thư mục để chép gói (bước 2) hoặc chỗ giải nén (thư mục model), rồi chạy lại lệnh build /
+   `init-ocr`.
+
+Gói runtime để lưu trữ / chép tay: `export-ocr` ra kèm `release/fastcast/fastcast-onnxruntime-<ver>-<os>-<arch>.tar.gz` khi thư
+mục model có thư viện khớp sổ (gói chứa thư viện + `onnxruntime-licenses/`, giải nén thẳng vào thư mục model được). Chủ dự
+án giữ bản lưu trữ của từng OS; Mac cần chép từ máy Mac đã có runtime.
+
 ## Lấy model trên máy mới
 
 1. Ở máy đã có model (`fastcast/target/release/models` đầy đủ):
@@ -45,8 +63,10 @@ Thư mục model (tên cố định) có `manifest.toml` (= sổ), `onnx/…`, t
    pwsh ./export-ocr.ps1       # Windows
    ```
 
-   Ra `release/fastcast/fastcast-ocr-models.tar.gz` + `.sha256` (chỉ model, không kèm ONNX Runtime vì theo OS).
-2. Chép **cả hai tệp** sang máy mới, đặt vào `fastcast/spikes/ocr/` (`.gitignore` đã chặn, không lọt vào git).
+   Ra `release/fastcast/fastcast-ocr-models.tar.gz` + `.sha256` (chỉ model) và, nếu thư mục model có runtime,
+   `fastcast-onnxruntime-<ver>-<os>-<arch>.tar.gz` + `.sha256` của OS đó.
+2. Chép các tệp đó sang máy mới, đặt vào `fastcast/spikes/ocr/` (`.gitignore` đã chặn, không lọt vào git). Gói runtime chỉ
+   cần khi máy mới cùng OS và không tải được NuGet.
 3. Ở máy mới, tại gốc workspace:
 
    ```bash
@@ -59,7 +79,7 @@ Thư mục model (tên cố định) có `manifest.toml` (= sổ), `onnx/…`, t
 
    Lệnh hỏi nguồn: gói `.tar.gz` (chưa giải nén) hoặc thư mục đã giải nén; Enter = gói cạnh script, không có thì thư mục đích
    đã có. Truyền đường dẫn làm đối số thì không hỏi. Các bước: soát `.sha256` của gói (nếu có) → giải nén vào
-   `fastcast/target/release/models` → soát sha256 từng model theo sổ → tải ONNX Runtime đúng OS / kiến trúc, soát sha256 →
+   `fastcast/target/release/models` → soát sha256 từng model theo sổ → lấy ONNX Runtime đúng OS / kiến trúc theo thứ tự ở mục trên, soát sha256 →
    in lệnh tiếp theo. Chạy lại bao nhiêu lần cũng được.
 
 ONNX Runtime mới ghim cho Windows x64, macOS arm64, Linux x64. Kiến trúc khác (Linux arm64, Mac Intel, Windows arm64): thêm

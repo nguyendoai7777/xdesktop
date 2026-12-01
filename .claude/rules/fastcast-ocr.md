@@ -64,7 +64,7 @@ mục model có thư viện khớp sổ (gói chứa thư viện + `onnxruntime-
    pwsh ./export-ocr.ps1       # Windows
    ```
 
-   Ra `release/fastcast/fastcast-ocr-models.tar.gz` + `.sha256` (chỉ model) và, nếu thư mục model có runtime,
+   Ra `release/fastcast/fastcast-ocr-models.tar.gz` + `.sha256` + `fastcast-ocr-models.sha256.txt` (cùng nội dung, mở nhanh; chỉ model) và, nếu thư mục model có runtime,
    `fastcast-onnxruntime-<ver>-<os>-<arch>.tar.gz` + `.sha256` của OS đó.
 2. Chép các tệp đó sang máy mới, đặt vào `fastcast/spikes/ocr/` (`.gitignore` đã chặn, không lọt vào git). Gói runtime chỉ
    cần khi máy mới cùng OS và không tải được NuGet.

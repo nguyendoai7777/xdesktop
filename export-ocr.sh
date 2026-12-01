@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
-# Nén model OCR để chép sang máy khác (model không nằm trong git): ra release/fastcast/fastcast-ocr-models.tar.gz + .sha256.
+# Nén model OCR để chép sang máy khác (model không nằm trong git): ra release/fastcast/fastcast-ocr-models.tar.gz + .sha256
+# (+ bản fastcast-ocr-models.sha256.txt cùng nội dung để mở nhanh bằng trình soạn thảo).
 # Gói model chỉ lấy model, sổ và giấy phép; thư viện ONNX Runtime theo OS (.dll / .dylib / .so) nên đi gói riêng
 # fastcast-onnxruntime-<ver>-<os>-<arch>.tar.gz (+ .sha256) khi thư mục model có runtime khớp sổ — lưu trữ / chép tay khi
 # không tải được (github.com/microsoft/onnxruntime bị khoá từ 11/2026).
@@ -35,6 +36,7 @@ parts=(manifest.toml onnx)
 mkdir -p "$out"
 tar -czf "$out/$name" -C "$src" "${parts[@]}"
 (cd "$out" && echo "$(sha "$name")  $name" > "$name.sha256")
+cp "$out/$name.sha256" "$out/${name%.tar.gz}.sha256.txt"
 
 echo "Xong: $out/$name ($(du -h "$out/$name" | cut -f1))"
 cat "$out/$name.sha256"

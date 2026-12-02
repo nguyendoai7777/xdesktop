@@ -10,6 +10,9 @@
 // trình theo dõi tài nguyên (Mission Center…) hiện app thành dòng riêng thay vì gộp vào terminal đã gọi lệnh.
 // Windows khoá tệp exe đang chạy (cargo báo "failed to remove file … Access is denied") nhưng cho đổi tên: trước khi build lại,
 // exe của app đang mở được đổi thành `<exe>.old-<số>`, xoá khi app cũ đã đóng; build lỗi thì đổi tên lại.
+// `--also <exe>` (lặp được): exe phụ build cùng lần (app chính bật chúng làm tiến trình con, vd `fst` ⇒ `fastcast-ui`): đổi
+// exe nào cũng mở lại, Windows dời cả chúng. `--tree`: đóng app là đóng cả cây tiến trình con — Unix gửi SIGINT cho cả nhóm
+// tiến trình (như Ctrl+C ở terminal; app chạy nhóm riêng), Windows `taskkill /T`; không có cờ thì chỉ đóng tiến trình app.
 // Không có hot reload thật: mở lại là tiến trình mới, mất trạng thái đang mở (trang, hộp thoại); vị trí cửa sổ app tự nhớ.
 import { spawn } from 'node:child_process';
 import fs from 'node:fs';
@@ -23,11 +26,17 @@ const own = split < 0 ? argv : argv.slice(0, split);
 const buildArgs = split < 0 ? [] : argv.slice(split + 1);
 const watchDirs = [];
 const appArgs = [];
+const also = [];
 let exe;
 let scope;
+let tree = false;
 for (let i = 0; i < own.length; i += 2) {
   const [flag, value] = [own[i], own[i + 1]];
-  if (flag === '--watch') watchDirs.push(value);
+  if (flag === '--tree') {
+    tree = true;
+    i -= 1;
+  } else if (flag === '--also') also.push(value);
+  else if (flag === '--watch') watchDirs.push(value);
   else if (flag === '--exe') exe = value;
   else if (flag === '--arg') appArgs.push(value);
   else if (flag === '--scope') scope = value;
@@ -56,36 +65,47 @@ function build() {
   });
 }
 
-// Windows: dời exe đang chạy ra chỗ khác để cargo ghi được bản mới. Trả về tên mới (null nếu không dời).
+const exes = [exe, ...also];
+
+// Windows: dời các exe đang chạy ra chỗ khác để cargo ghi được bản mới. Trả về cặp [exe, tên mới] đã dời.
 let parked = 0;
 function park() {
-  if (process.platform !== 'win32' || !app || !fs.existsSync(exe)) return null;
-  const to = `${exe}.old-${process.pid}-${parked++}`;
-  try {
-    fs.renameSync(exe, to);
-    return to;
-  } catch {
-    return null;
+  if (process.platform !== 'win32' || !app) return [];
+  const moved = [];
+  for (const file of exes) {
+    if (!fs.existsSync(file)) continue;
+    const to = `${file}.old-${process.pid}-${parked++}`;
+    try {
+      fs.renameSync(file, to);
+      moved.push([file, to]);
+    } catch {
+      // không dời được: cargo sẽ báo nếu tệp còn bị khoá
+    }
   }
+  return moved;
 }
 
 // Xoá exe cũ đã dời (cả lần chạy trước để sót); tệp còn bị khoá thì để lần sau.
 function sweep() {
-  const dir = path.dirname(exe);
-  const prefix = `${path.basename(exe)}.old-`;
-  for (const name of fs.readdirSync(dir, { withFileTypes: false })) {
-    if (String(name).startsWith(prefix)) {
-      try {
-        fs.rmSync(path.join(dir, String(name)), { force: true });
-      } catch {
-        // còn tiến trình giữ tệp
+  for (const file of exes) {
+    const dir = path.dirname(file);
+    if (!fs.existsSync(dir)) continue;
+    const prefix = `${path.basename(file)}.old-`;
+    for (const name of fs.readdirSync(dir, { withFileTypes: false })) {
+      if (String(name).startsWith(prefix)) {
+        try {
+          fs.rmSync(path.join(dir, String(name)), { force: true });
+        } catch {
+          // còn tiến trình giữ tệp
+        }
       }
     }
   }
 }
 
+// Dấu của mọi exe: đổi một cái là đổi.
 function mtime() {
-  return fs.statSync(exe, { throwIfNoEntry: false })?.mtimeMs ?? 0;
+  return exes.map((file) => fs.statSync(file, { throwIfNoEntry: false })?.mtimeMs ?? 0).join(',');
 }
 
 // `systemd-run --scope` tạo scope rồi exec đúng exe ⇒ pid con vẫn là app, kill như thường.
@@ -99,7 +119,8 @@ function launch() {
   const [cmd, args] = useScope
     ? ['systemd-run', ['--user', '--scope', '--quiet', `--unit=app-xdesktop-${scope}-${process.pid}${launches++}`, '--', exe, ...appArgs]]
     : [exe, appArgs];
-  const child = spawn(cmd, args, { stdio: 'inherit' });
+  // `--tree` trên Unix: nhóm tiến trình riêng để đóng được cả cây; app không đọc stdin nên không vướng SIGTTIN.
+  const child = spawn(cmd, args, { stdio: 'inherit', detached: tree && process.platform !== 'win32' });
   app = child;
   child.on('exit', (code, signal) => {
     if (app !== child) return; // bị thay bằng bản mới
@@ -115,13 +136,28 @@ function launch() {
 function stop(child) {
   return new Promise((resolve) => {
     if (!child || child.exitCode !== null || child.signalCode !== null) return resolve();
-    const force = setTimeout(() => child.kill('SIGKILL'), 3000);
+    const force = setTimeout(() => kill(child, 'SIGKILL'), 3000);
     child.once('exit', () => {
       clearTimeout(force);
+      // Tiến trình con còn sót (bỏ qua tín hiệu đầu) cũng đi theo.
+      if (tree && process.platform !== 'win32') kill(child, 'SIGKILL');
       resolve();
     });
-    child.kill('SIGTERM');
+    kill(child, tree ? 'SIGINT' : 'SIGTERM');
   });
+}
+
+function kill(child, signal) {
+  if (!tree) return child.kill(signal);
+  if (process.platform === 'win32') {
+    spawn('taskkill', ['/T', '/F', '/PID', String(child.pid)], { stdio: 'ignore' });
+    return;
+  }
+  try {
+    process.kill(-child.pid, signal);
+  } catch {
+    // nhóm đã hết
+  }
 }
 
 async function rebuild() {
@@ -137,7 +173,7 @@ async function rebuild() {
     const moved = park();
     const ok = await build();
     // Build lỗi (hay không ra exe) mà đã dời exe: trả về chỗ cũ để lần sau / lần mở tay vẫn có exe.
-    if (moved && !fs.existsSync(exe)) fs.renameSync(moved, exe);
+    for (const [file, to] of moved) if (!fs.existsSync(file)) fs.renameSync(to, file);
     if (!ok) console.error('watch-run: build lỗi, giữ app đang chạy; sửa rồi lưu lại.');
     else if (mtime() === before) console.error('watch-run: exe không đổi, không mở lại.');
     else {
@@ -168,7 +204,7 @@ async function quit() {
 process.on('SIGINT', quit);
 process.on('SIGTERM', quit);
 
-if (fs.existsSync(path.dirname(exe))) sweep();
+sweep();
 if (!(await build())) process.exit(1);
 launch();
 for (const dir of watchDirs) {

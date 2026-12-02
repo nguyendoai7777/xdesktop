@@ -36,12 +36,21 @@ xd_parse_watch() {
 }
 
 # Build rồi chạy: watch ⇒ tools/watch-run.mjs (build qua cargo-prune, theo dõi các thư mục --watch); không ⇒ build một lần rồi exec.
-#   xd_run_app [--scope <desktop id>] <exe không đuôi> <thư mục theo dõi, cách nhau "|"> <đối số app…> -- <đối số cargo build…>
+#   xd_run_app [--scope <desktop id>] [--tree] [--also <exe không đuôi>]… <exe không đuôi> <thư mục theo dõi, cách nhau "|">
+#              <đối số app…> -- <đối số cargo build…>
 # Ngăn bằng "|" chứ không ":" vì đường dẫn Windows có ổ đĩa (`E:/…`).
 # --scope: Linux chạy app trong scope systemd riêng (xem tools/watch-run.mjs) ⇒ Mission Center hiện app thành dòng riêng.
+# --also: exe phụ app bật làm tiến trình con (đổi cũng mở lại); --tree: mở lại / thoát thì đóng cả cây tiến trình con.
 xd_run_app() {
-  local scope=""
-  if [ "$1" = --scope ]; then scope="$2"; shift 2; fi
+  local scope="" tree="" also=()
+  while :; do
+    case "$1" in
+      --scope) scope="$2"; shift 2 ;;
+      --also) also+=("$2$ext"); shift 2 ;;
+      --tree) tree=1; shift ;;
+      *) break ;;
+    esac
+  done
   local exe="$1$ext" dirs="$2"; shift 2
   local app_args=()
   while [ "$1" != -- ]; do app_args+=("$1"); shift; done
@@ -49,6 +58,8 @@ xd_run_app() {
   if [ "${watch:-1}" = 1 ]; then
     local opts=(--exe "$exe") d a ds
     [ -n "$scope" ] && opts+=(--scope "$scope")
+    [ -n "$tree" ] && opts+=(--tree)
+    for a in "${also[@]+"${also[@]}"}"; do opts+=(--also "$a"); done
     IFS='|' read -ra ds <<< "$dirs"
     for d in "${ds[@]}"; do opts+=(--watch "$d"); done
     for a in "${app_args[@]+"${app_args[@]}"}"; do opts+=(--arg "$a"); done

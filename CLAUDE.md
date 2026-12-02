@@ -96,10 +96,11 @@ dùng trong 7 ngày, sổ ở `<profile>/.prune-ledger.json`) và `incremental/`
 `target/w<N>` (cache clippy / test của session) và build của Groovex (script trong repo groove). `XDESKTOP_NO_PRUNE=1` tắt,
 `XDESKTOP_PRUNE_DAYS` đổi số ngày.
 
-`start.sh docs | launcher | groove` mặc định theo dõi mã (`tools/watch-run.mjs`, Node): lưu tệp hay gộp vào master ⇒ build lại
+`start.sh docs | launcher | groove | pix | fastcast` mặc định theo dõi mã (`tools/watch-run.mjs`, Node): lưu tệp hay gộp vào master ⇒ build lại
 (~2 s khi sửa một tệp view) ⇒ đóng app cũ, mở bản mới; build lỗi thì giữ app cũ; đóng cửa sổ app là lệnh thoát theo. Không phải
-hot reload: mất trạng thái đang mở (trang, hộp thoại). `--no-watch` / `XDESKTOP_NO_WATCH=1` chỉ chạy một lần. Linux: groove chạy trong scope systemd riêng `app-xdesktop-groove.dev-*.scope` để Mission Center hiện thành dòng riêng, không gộp vào terminal. Chưa áp cho
-`start.sh fastcast`.
+hot reload: mất trạng thái đang mở (trang, hộp thoại). `--no-watch` / `XDESKTOP_NO_WATCH=1` chỉ chạy một lần. Linux: groove chạy trong scope systemd riêng `app-xdesktop-groove.dev-*.scope` để Mission Center hiện thành dòng riêng, không gộp vào terminal. fastcast: chỉ màn
+`app` (`fst` thật); `--also` theo dõi thêm exe con (`fastcast-ui`, `-rec`, `-ocr`), `--tree` đóng cả cây tiến trình (Unix SIGINT
+cả nhóm như Ctrl+C, Windows `taskkill /T`) ⇒ mở lại mất cửa sổ đang mở, bấm lại phím tắt; màn daemon giả chưa theo dõi.
 
 ## Đánh tag
 

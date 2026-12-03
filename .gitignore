@@ -6,6 +6,7 @@
 /cloud/
 /ferry/
 /pix/
+/materiant-compose/
 
 # Bản build do build.ps1 / build.sh sinh
 /release/

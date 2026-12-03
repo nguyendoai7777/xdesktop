@@ -12,10 +12,11 @@ mục con (không submodule). File này chỉ giữ định tuyến + luật chu
 | **groove** (trình phát nhạc **Groovex** — G-9, viết lại từ Tauri + Vue sang Rust + GPUI, G-1) | `groove/` — lộ trình `groove/ROADMAP.md`, task `groove/plan/groove-gd1_*.md`; bản Tauri đã gỡ 09/11/2026, mã cũ ở tag `tauri-final` | `groove/CLAUDE.md`, skill `/groove` |
 | **ferry** (app khay gửi tệp / thư mục sang app điện thoại `video-player` qua WiFi — W-1, W-5) | `ferry/` — hợp đồng `ferry/PROTOCOL.md`, lộ trình `ferry/ROADMAP.md`, task `ferry/plan/ferry-gd1_*.md` | `ferry/CLAUDE.md`, skill `/ferry` |
 | **pix** (app cắt / ghép video **Pix** — đổi từ tên tạm Cutline 27/11/2026, D-29; GĐ1 Windows: tua từng khung, chọn vùng bỏ, kéo thả đổi thứ tự, xuất MP4 / MOV; GĐ2 chế độ Studio chèn hiệu ứng — P-1) | `pix/` — lộ trình `pix/ROADMAP.md`, task `pix/plan/pix-gd<N>_*.md` (GĐ1–GĐ7 đóng 29/11/2026 — GĐ5 thêm tab Audio, P-2; GĐ8 port macOS / Linux, P-3: phần chung + macOS xong 29/11/2026 — gd8_01–06, chờ chủ dự án kiểm tay; Linux: gd8_09 app + `.deb` xong 30/11/2026, gd8_07 đọc, gd8_08 xuất, gd8_14 cắt thông minh xong 30/11, gd8_10 bộ dựng GPU wgpu (lọc màu + hiệu ứng) xong 01/12/2026); remote `pix` | `pix/CLAUDE.md`, skill `/pix` |
+| **materiant-compose** (bộ component Jetpack Compose của materiant cho pix Android — D-32; repo tạm, port xong dời về `xmobile`) | `materiant-compose/` — Kotlin + Gradle, token sinh từ Rust bằng `materiant/tools/export-tokens`; lộ trình `materiant-compose/ROADMAP.md`, task `materiant-compose/plan/materiant-compose-gd<N>_*.md` (GĐ2 = dời sang `xmobile/shared/android/materiant-compose`); chưa có remote | `materiant-compose/CLAUDE.md`, skill `/materiant-compose` |
 | **pay** (cổng thanh toán chung của công ty — mọi app desktop / mobile / bds; Paddle + PayOS, D-30) | **workspace riêng, ngoài repo này**: `E:codexpay` — lộ trình `pay/ROADMAP.md`, task `pay/plan/pay-gd<N>_*.md`; `cloud` là tenant của nó (task `pay-gd1_05`, `_06` sửa `cloud` ở đây) — việc của riêng pay giao bằng session có cwd đó | `E:codexpayCLAUDE.md` |
 | **trang giới thiệu từng app** (Astro tĩnh, `<app>.sandtechs.com`) | **workspace riêng, ngoài repo này**: `E:\codex\sandtechs/sites/<app>` (vd `sites/fastcast`, `sites/groovex`) — giao việc bằng session có cwd đó, không sửa từ session xdesktop | `E:\codex\sandtechs\CLAUDE.md` |
 
-Mỗi session làm một app: `/fastcast`, `/groove`, `/ferry`, `/pix` nạp đúng ngữ cảnh của app đó và không quét app kia.
+Mỗi session làm một app: `/fastcast`, `/groove`, `/ferry`, `/pix`, `/materiant-compose` nạp đúng ngữ cảnh của app đó và không quét app kia.
 
 **Plan: mỗi app một thư mục `<repo>/plan/`** (D-7) — khung tệp task, đặt tên, trần ước lượng, phân vai, bàn giao:
 `.claude/rules/tasking-convention.md`; việc treo: `<repo>/plan/_backlog.md`; giai đoạn đã đóng: `<repo>/plan/completed/gd<N>/`. Lộ trình
@@ -63,7 +64,7 @@ pwsh init.ps1      # Windows
 bash init.sh       # macOS / Ubuntu (Git Bash trên Windows tự đá sang init.ps1)
 ```
 
-Idempotent, chạy lại lúc nào cũng được: nối memory, hỏi init project nào (fastcast, materiant, groove, cloud, ferry, pix — chọn được nhiều)
+Idempotent, chạy lại lúc nào cũng được: nối memory, hỏi init project nào (fastcast, materiant, groove, cloud, ferry, pix, materiant-compose — chọn được nhiều; materiant-compose kéo cả materiant, chưa có remote nên chỉ báo bỏ qua)
 rồi clone repo còn thiếu (fastcast, groove, ferry, pix kéo cả materiant; app dùng server chung — bảng `cloud_apps` / `$cloudApps` trong
 `init.*`, hiện là fastcast, groove, ferry — kéo thêm `cloud` (remote `desktop-server`) và tạo khung `cloud/env/<app>-dev.env`, `<app>.env`
 (biến trống, `node cloud/tools/new-app.mjs --env-only`); chọn `cloud` = server + khung env của mọi app dùng nó; repo có rồi

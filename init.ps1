@@ -4,7 +4,7 @@
 # 1. Nối memory của Claude trên máy này vào .claude/memory (track trong git) bằng junction.
 # 2. Clone repo của project được chọn (bảng $repos, $projects); repo đã có thì giữ nguyên, không pull.
 # 3. Soát công cụ.
-param([ValidateSet('fastcast', 'materiant', 'groove', 'cloud', 'ferry', 'pix', 'materiant-compose')] [string[]] $Project)
+param([ValidateSet('fastcast', 'materiant', 'groove', 'cloud', 'ferry', 'pix')] [string[]] $Project)
 $ErrorActionPreference = 'Stop'
 [Console]::OutputEncoding = [System.Text.Encoding]::UTF8
 $root = $PSScriptRoot
@@ -62,8 +62,6 @@ $repos = [ordered]@{
     'ferry'     = 'https://github.com/nguyendoai7777/ferry.git'
     # App cắt / ghép video Pix (D-29); không dùng server chung.
     'pix'       = 'https://github.com/nguyendoai7777/pix.git'
-    # Bộ component Jetpack Compose của materiant (D-32) — chưa có remote (materiant-compose/plan/_backlog.md).
-    'materiant-compose' = $null
 }
 # App dùng server chung `cloud` (D-24): init app ⇒ kéo cloud theo + tạo khung env của app trong cloud/env/. App mới lên
 # server: `node cloud/tools/new-app.mjs <app>` rồi thêm tên vào đây (và `cloud_apps` của init.sh).
@@ -77,8 +75,6 @@ $projects = [ordered]@{
     'cloud'     = @('cloud')
     'ferry'     = Get-Pulls 'ferry'
     'pix'       = Get-Pulls 'pix'
-    # export-tokens (bin Rust trong materiant) sinh token cho repo này.
-    'materiant-compose' = @('materiant-compose', 'materiant')
 }
 $labels = @(
     "fastcast   (kéo $((Get-Pulls 'fastcast') -join ' + '))",
@@ -86,8 +82,7 @@ $labels = @(
     "groove     (kéo $((Get-Pulls 'groove') -join ' + '))",
     'cloud      (server chung mọi app: tài khoản, license, đồng bộ)',
     "ferry      (kéo $((Get-Pulls 'ferry') -join ' + '))",
-    "pix        (kéo $((Get-Pulls 'pix') -join ' + '))",
-    'materiant-compose  (Compose Android, kéo + materiant)'
+    "pix        (kéo $((Get-Pulls 'pix') -join ' + '))"
 )
 
 # ↑ ↓ di chuyển, Space tích / bỏ, Enter xác nhận. Vẽ lại tại chỗ bằng mã ANSI, phải có ít nhất một mục được tích.

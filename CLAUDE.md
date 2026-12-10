@@ -35,6 +35,8 @@ Khuôn release note: `.claude/rules/release-notes.md`; OCR trên máy mới: `.c
 - **Mọi định danh là tiếng Anh** — biến / hàm / kiểu / crate / module, khoá cấu hình, giá trị enum (`capture_region`,
   không `chup_vung`). Tiếng Việt chỉ ở comment, tài liệu và **lớp hiển thị**: chữ cho người dùng đi qua catalog i18n
   (`vi`, `en`), không hardcode trong mã UI.
+- ⛔ **CẤM TUYỆT ĐỐI tự thêm dấu ba chấm (`...` / `…`) vào sau bất kỳ chữ nào** (D-34): nhãn nút, menu, trạng thái "Đang tải",
+  placeholder, thông báo — mọi app, mọi ngôn ngữ. Chữ dài thì xuống dòng / chạy chữ, không cắt "…".
 - File cấu hình / IPC dạng JSON: khoá **camelCase** (`#[serde(rename_all = "camelCase")]`), giá trị enum snake_case.
 - **Mã đóng, chỉ phát hành bản cài** (D-2): thêm thư viện ⇒ soát giấy phép cả cây phụ thuộc. Cho phép MIT, Apache-2.0,
   BSD, ISC, Zlib, BSL-1.0, Unicode, MPL-2.0 (dùng nguyên bản), OFL (font). Cấm GPL / AGPL; LGPL chỉ khi link động và phải

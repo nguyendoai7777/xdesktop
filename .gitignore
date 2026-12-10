@@ -6,6 +6,7 @@
 /cloud/
 /ferry/
 /pix/
+/tlml/
 
 # Bản build do build.ps1 / build.sh sinh
 /release/

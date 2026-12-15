@@ -13,3 +13,5 @@
 - [Chỉ trong workspace](feedback-workspace-only-files.md) — không đọc / ghi ngoài xdesktop (notes folder, /tmp); bằng chứng vào .ignores/ (gitignore)
 - [Trả lời tiếng Việt](feedback-reply-in-vietnamese.md) — mọi báo cáo / tóm tắt bằng tiếng Việt, không trôi sang tiếng Anh sau nén context
 - [Worktree dùng chung](worktree-shared-check-branch.md) — session khác có thể đổi nhánh trong cùng worktree: soát nhánh, chỉ add đúng tệp mình sửa
+- [Sửa nhỏ / UI không test, không commit](feedback-small-ui-edits-no-test-commit.md) — sửa thẳng trên checkout master, để chưa commit cho chủ dự án xem
+- [Giữ công cụ đo](feedback-keep-bench-tools.md) — công cụ đo / thử dựng ra thì giữ trong repo + ghi cách dùng, lượt sau dùng lại

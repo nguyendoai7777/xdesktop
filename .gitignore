@@ -7,9 +7,11 @@
 /ferry/
 /pix/
 /tlml/
+/binx/
 
 # Bản build do build.ps1 / build.sh sinh
 /release/
+/fastcast-ocr-models*
 
 # NSIS portable cho bản cài Windows (chỗ chính là `tools/nsis` cạnh gốc workspace; ferry tìm thêm ở đây)
 /tools/nsis/

@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Dựng máy mới cho workspace xdesktop (macOS / Linux). Idempotent — chạy lại lúc nào cũng được.
 #   bash init.sh                 hỏi init project nào
-#   bash init.sh fastcast        không hỏi (fastcast, materiant, groove, cloud, ferry, pix; nhiều project thì liệt kê)
+#   bash init.sh fastcast        không hỏi (fastcast, materiant, groove, cloud, ferry, pix, tft-overlay; nhiều project thì liệt kê)
 # Git Bash trên Windows ⇒ đá sang init.ps1 (junction cần PowerShell).
 set -euo pipefail
 root="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
@@ -66,6 +66,8 @@ repo_url() {
     ferry) echo https://github.com/nguyendoai7777/ferry.git ;;
     # App cắt / ghép video Pix (D-29); không dùng server chung.
     pix) echo https://github.com/nguyendoai7777/pix.git ;;
+    # App overlay hỗ trợ TFT; chưa có remote, không dùng server chung.
+    tft-overlay) echo "" ;;
   esac
 }
 
@@ -129,7 +131,8 @@ if [ -z "$selected" ] && [ -t 0 ]; then
   select_checklist 'Bạn muốn init project nào:' \
     "fastcast|fastcast   (kéo $(pulls fastcast))" 'materiant|materiant  (chỉ thư viện UI)' \
     "groove|groove     (kéo $(pulls groove))" 'cloud|cloud      (server chung mọi app: tài khoản, license, đồng bộ)' \
-    "ferry|ferry      (kéo $(pulls ferry))" "pix|pix        (kéo $(pulls pix))"
+    "ferry|ferry      (kéo $(pulls ferry))" "pix|pix        (kéo $(pulls pix))" \
+    "tft-overlay|tft-overlay (kéo $(pulls tft-overlay))"
 fi
 if [ -z "$selected" ]; then
   # Stdin là pipe: không đọc được phím lẻ ⇒ gõ số; hết stdin thì lấy mặc định.
@@ -140,6 +143,7 @@ if [ -z "$selected" ]; then
   echo '  [4] cloud      (server chung mọi app: tài khoản, license, đồng bộ)'
   echo "  [5] ferry      (kéo $(pulls ferry))"
   echo "  [6] pix        (kéo $(pulls pix))"
+  echo "  [7] tft-overlay (kéo $(pulls tft-overlay))"
   while [ -z "$selected" ]; do
     printf 'Chọn (nhiều project thì cách bằng dấu phẩy): '
     read -r answer || answer=""
@@ -152,7 +156,8 @@ if [ -z "$selected" ]; then
         4) selected="$selected cloud" ;;
         5) selected="$selected ferry" ;;
         6) selected="$selected pix" ;;
-        *) echo 'Nhập 1–6 hoặc nhiều số như 1,4.'; selected=""; break ;;
+        7) selected="$selected tft-overlay" ;;
+        *) echo 'Nhập 1–7 hoặc nhiều số như 1,4.'; selected=""; break ;;
       esac
     done
   done
@@ -161,7 +166,7 @@ fi
 wanted=""
 for project in $selected; do
   case "$project" in
-    fastcast | groove | ferry | pix) wanted="$wanted $project materiant"; uses_cloud "$project" && wanted="$wanted cloud" ;;
+    fastcast | groove | ferry | pix | tft-overlay) wanted="$wanted $project materiant"; uses_cloud "$project" && wanted="$wanted cloud" ;;
     materiant) wanted="$wanted materiant" ;;
     cloud) wanted="$wanted cloud" ;;
     *) echo "✗ không có project $project" >&2; exit 1 ;;

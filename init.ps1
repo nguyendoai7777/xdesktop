@@ -4,7 +4,7 @@
 # 1. Nối memory của Claude trên máy này vào .claude/memory (track trong git) bằng junction.
 # 2. Clone repo của project được chọn (bảng $repos, $projects); repo đã có thì giữ nguyên, không pull.
 # 3. Soát công cụ.
-param([ValidateSet('fastcast', 'materiant', 'groove', 'cloud', 'ferry', 'pix')] [string[]] $Project)
+param([ValidateSet('fastcast', 'materiant', 'groove', 'cloud', 'ferry', 'pix', 'tft-overlay')] [string[]] $Project)
 $ErrorActionPreference = 'Stop'
 [Console]::OutputEncoding = [System.Text.Encoding]::UTF8
 $root = $PSScriptRoot
@@ -62,6 +62,8 @@ $repos = [ordered]@{
     'ferry'     = 'https://github.com/nguyendoai7777/ferry.git'
     # App cắt / ghép video Pix (D-29); không dùng server chung.
     'pix'       = 'https://github.com/nguyendoai7777/pix.git'
+    # App overlay hỗ trợ TFT; chưa có remote, không dùng server chung.
+    'tft-overlay' = ''
 }
 # App dùng server chung `cloud` (D-24): init app ⇒ kéo cloud theo + tạo khung env của app trong cloud/env/. App mới lên
 # server: `node cloud/tools/new-app.mjs <app>` rồi thêm tên vào đây (và `cloud_apps` của init.sh).
@@ -75,6 +77,7 @@ $projects = [ordered]@{
     'cloud'     = @('cloud')
     'ferry'     = Get-Pulls 'ferry'
     'pix'       = Get-Pulls 'pix'
+    'tft-overlay' = Get-Pulls 'tft-overlay'
 }
 $labels = @(
     "fastcast   (kéo $((Get-Pulls 'fastcast') -join ' + '))",
@@ -82,7 +85,8 @@ $labels = @(
     "groove     (kéo $((Get-Pulls 'groove') -join ' + '))",
     'cloud      (server chung mọi app: tài khoản, license, đồng bộ)',
     "ferry      (kéo $((Get-Pulls 'ferry') -join ' + '))",
-    "pix        (kéo $((Get-Pulls 'pix') -join ' + '))"
+    "pix        (kéo $((Get-Pulls 'pix') -join ' + '))",
+    "tft-overlay (kéo $((Get-Pulls 'tft-overlay') -join ' + '))"
 )
 
 # ↑ ↓ di chuyển, Space tích / bỏ, Enter xác nhận. Vẽ lại tại chỗ bằng mã ANSI, phải có ít nhất một mục được tích.

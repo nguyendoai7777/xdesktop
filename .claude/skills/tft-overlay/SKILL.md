@@ -9,7 +9,7 @@ Session này chỉ làm **tft-overlay**. `fastcast`, `groove`, `ferry`, `pix`, `
 ## Nạp ngay
 
 1. `tft-overlay/CLAUDE.md`, `tft-overlay/ROADMAP.md`.
-2. `.claude/rules/decisions/workspace.md` (D-*).
+2. `.claude/rules/decisions/workspace.md` (D-*) và `.claude/rules/decisions/tft-overlay.md` (T-*; tự nạp khi chạm `tft-overlay/` hoặc worktree `tft-overlay-w<N>`).
 3. `tft-overlay/plan/_backlog.md`.
 
 ## Bản đồ mã
@@ -39,7 +39,7 @@ Session này chỉ làm **tft-overlay**. `fastcast`, `groove`, `ferry`, `pix`, `
 
 | Cần gì | Đọc |
 | --- | --- |
-| Task | `tft-overlay/plan/tft-overlay-gd<N>_*.md`, khung ở `.claude/rules/tasking-convention.md` |
+| Task | `tft-overlay/plan/tft-overlay-gd<N>_*.md`, khung ở `.claude/rules/tasking-convention.md`; đã xong ở `tft-overlay/plan/completed/gd<N>/` |
 | Component UI | `materiant/API.md` rồi `materiant/api/<module>.md`; sửa materiant ⇒ `materiant/CLAUDE.md` |
 | Mẫu Win32 trên GPUI (HWND, ShowWindowAsync, khung cửa sổ) | `fastcast/crates/ui/src/platform/windows.rs` (chỉ đọc) |
 

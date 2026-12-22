@@ -1,5 +1,5 @@
 # Build bản release — chỉ hỏi / định tuyến; việc thật nằm ở `<repo>/build.ps1` của từng project. Hỏi project (Fastcast / Groovex /
-# Ferry / Pix / binx / materiant docs) rồi gọi sang script của nó; fastcast hỏi tiếp OS → kiến trúc (ô tích, chọn được nhiều) → chip (Enter = máy đang
+# Ferry / Pix / binx / TFT Overlay / materiant docs) rồi gọi sang script của nó; fastcast hỏi tiếp OS → kiến trúc (ô tích, chọn được nhiều) → chip (Enter = máy đang
 # chạy) → plan (Free / Pro); Windows (fastcast, Groovex) hỏi thêm dạng đóng gói: bản cài `_setup.exe` / bản chạy thẳng `_portable.zip`.
 # Windows / Linux chỉ build x64 (bỏ ARM, chủ dự án 10/11/2026); arm64 chỉ còn ở macOS. Đứng ở gốc workspace:
 #   pwsh ./build.ps1
@@ -18,7 +18,7 @@ param(
     [Alias('f')] [switch] $Force,
     [switch] $Pro,
     [ValidateSet('free', 'pro')] [string] $Plan,
-    [ValidateSet('fastcast', 'groove', 'ferry', 'pix', 'binx', 'materiant')] [string] $Project,
+    [ValidateSet('fastcast', 'groove', 'ferry', 'pix', 'binx', 'tft-overlay', 'materiant')] [string] $Project,
     [string[]] $Package,
     [switch] $Draft
 )
@@ -31,12 +31,12 @@ $root = $PSScriptRoot
 if (-not $Project -and ($Os -or $Arch -or $Chip -or $Pro -or $Plan)) { $Project = 'fastcast' }
 if (-not $Project) {
     $Project = Select-Option 'Build project nào:' @(
-        (Option 'fastcast' 'Fastcast'), (Option 'groove' 'Groovex'), (Option 'ferry' 'Ferry'), (Option 'pix' 'Pix'), (Option 'binx' 'binx'), (Option 'materiant' 'materiant (docs only)'))
+        (Option 'fastcast' 'Fastcast'), (Option 'groove' 'Groovex'), (Option 'ferry' 'Ferry'), (Option 'pix' 'Pix'), (Option 'binx' 'binx'), (Option 'tft-overlay' 'TFT Overlay'), (Option 'materiant' 'materiant (docs only)'))
 }
 $forward = @{}
 if ($Force) { $forward.Force = $true }
 if ($Draft) {
-    if ($Project -ne 'pix') { throw "$Project không nhận -Draft qua script gốc." }
+    if ($Project -notin 'pix', 'tft-overlay') { throw "$Project không nhận -Draft qua script gốc." }
     $forward.Draft = $true
 }
 if ($Package) {

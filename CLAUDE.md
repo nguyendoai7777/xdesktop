@@ -13,12 +13,13 @@ mục con (không submodule). File này chỉ giữ định tuyến + luật chu
 | **ferry** (app khay gửi tệp / thư mục sang app điện thoại `video-player` qua WiFi — W-1, W-5) | `ferry/` — hợp đồng `ferry/PROTOCOL.md`, lộ trình `ferry/ROADMAP.md`, task `ferry/plan/ferry-gd1_*.md` | `ferry/CLAUDE.md`, skill `/ferry` |
 | **pix** (app cắt / ghép video **Pix** — đổi từ tên tạm Cutline 27/11/2026, D-29; GĐ1 Windows: tua từng khung, chọn vùng bỏ, kéo thả đổi thứ tự, xuất MP4 / MOV; GĐ2 chế độ Studio chèn hiệu ứng — P-1) | `pix/` — lộ trình `pix/ROADMAP.md`, task `pix/plan/pix-gd<N>_*.md` (GĐ1–GĐ7 đóng 29/11/2026 — GĐ5 thêm tab Audio, P-2; GĐ8 port macOS / Linux, P-3: phần chung + macOS xong 29/11/2026 — gd8_01–06, chờ chủ dự án kiểm tay; Linux: gd8_09 app + `.deb` xong 30/11/2026, gd8_07 đọc, gd8_08 xuất, gd8_14 cắt thông minh xong 30/11, gd8_10 bộ dựng GPU wgpu (lọc màu + hiệu ứng) xong 01/12/2026); remote `pix` | `pix/CLAUDE.md`, skill `/pix` |
 | **tft-overlay** (app overlay hỗ trợ TFT, Rust + GPUI + materiant) | `tft-overlay/` — lộ trình `tft-overlay/ROADMAP.md`, task `tft-overlay/plan/tft-overlay-gd<N>_*.md`; chưa có remote | `tft-overlay/CLAUDE.md`, skill `/tft-overlay` |
+| **swiftkey** (bộ gõ tiếng Việt Telex Zero-IBus cho Linux Wayland, Rust + GPUI + materiant — S-1) | `swiftkey/` — lộ trình `swiftkey/ROADMAP.md`, task `swiftkey/plan/swiftkey-gd<N>_*.md`; chưa có remote | `swiftkey/CLAUDE.md`, skill `/swiftkey` |
 | **tlml** (chuẩn timeline TLML của bài nhạc, đuôi `.tlml`, khoá thẻ `TLML` — D-33; Groovex, Pix dùng crate, Musiz viết lại theo đặc tả) | `tlml/` — đặc tả `tlml/SPEC.md`, bộ tệp mẫu `tlml/fixtures/`, crate `tlml`; chưa có remote; worktree của app dùng nó cần lối nối `.claude/worktrees/tlml` → `tlml` | `tlml/CLAUDE.md` |
 | **materiant-compose** (bộ component Jetpack Compose của materiant — D-32) | **đã dời sang xmobile 04/12/2026**: `xmobile/shared/android/materiant-compose` (skill `lib-materiant-compose` của xmobile) — sửa bằng session cwd xmobile; token vẫn sinh từ đây bằng `materiant/tools/export-tokens` (mặc định ghi `../xmobile/shared/android/materiant-compose`) | `xmobile/CLAUDE.md` |
 | **pay** (cổng thanh toán chung của công ty — mọi app desktop / mobile / bds; Paddle + PayOS, D-30) | **workspace riêng, ngoài repo này**: `E:codexpay` — lộ trình `pay/ROADMAP.md`, task `pay/plan/pay-gd<N>_*.md`; `cloud` là tenant của nó (task `pay-gd1_05`, `_06` sửa `cloud` ở đây) — việc của riêng pay giao bằng session có cwd đó | `E:codexpayCLAUDE.md` |
 | **trang giới thiệu từng app** (Astro tĩnh, `<app>.sandtechs.com`) | **workspace riêng, ngoài repo này**: `E:\codex\sandtechs/sites/<app>` (vd `sites/fastcast`, `sites/groovex`) — giao việc bằng session có cwd đó, không sửa từ session xdesktop | `E:\codex\sandtechs\CLAUDE.md` |
 
-Mỗi session làm một app: `/fastcast`, `/groove`, `/ferry`, `/pix`, `/tft-overlay` nạp đúng ngữ cảnh của app đó và không quét app kia.
+Mỗi session làm một app: `/fastcast`, `/groove`, `/ferry`, `/pix`, `/binx`, `/tft-overlay`, `/swiftkey` nạp đúng ngữ cảnh của app đó và không quét app kia.
 
 **Plan: mỗi app một thư mục `<repo>/plan/`** (D-7) — khung tệp task, đặt tên, trần ước lượng, phân vai, bàn giao:
 `.claude/rules/tasking-convention.md`; việc treo: `<repo>/plan/_backlog.md`; giai đoạn đã đóng: `<repo>/plan/completed/gd<N>/`. Lộ trình
@@ -27,7 +28,7 @@ của app nằm ở repo app (`<repo>/ROADMAP.md`). Spike sống trong repo nó 
 quyết định vào `.claude/rules/decisions/`; báo cáo giai đoạn, đặc tả đã làm xong chỉ còn trong lịch sử git.
 
 **Quyết định đã chốt: `.claude/rules/decisions/`** — `workspace.md` (D-*, nạp mọi session), `fastcast.md` (F-*, Q-*),
-`groove.md` (G-*), `pix.md` (P-*), `tft-overlay.md` (T-*): tệp app có `paths:` nên chỉ nạp khi chạm repo / worktree của app đó. Không đề xuất thứ gì trái với nó.
+`groove.md` (G-*), `pix.md` (P-*), `tft-overlay.md` (T-*), `swiftkey.md` (S-*): tệp app có `paths:` nên chỉ nạp khi chạm repo / worktree của app đó. Không đề xuất thứ gì trái với nó.
 Chủ dự án chốt thêm ⇒ ghi vào tệp đúng phạm vi kèm ngày (không chỉ ghi vào memory: memory nằm theo máy, rule đi theo git).
 Khuôn release note: `.claude/rules/release-notes.md`; OCR trên máy mới: `.claude/rules/fastcast-ocr.md`.
 

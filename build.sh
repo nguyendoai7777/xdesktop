@@ -18,7 +18,7 @@ root="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 project="" fastcast_only="" forward=()
 while [ $# -gt 0 ]; do
   case "$1" in
-    --project) project="${2:-}"; shift 2 || { echo "--project cần giá trị: fastcast, groove, ferry, pix, binx, tft-overlay, materiant" >&2; exit 1; } ;;
+    --project) project="${2:-}"; shift 2 || { echo "--project cần giá trị: fastcast, groove, ferry, pix, binx, tft-overlay, swiftkey, materiant" >&2; exit 1; } ;;
     --project=*) project="${1#--project=}"; shift ;;
     # Không có --project mà có --os / --arch / --chip / plan ⇒ fastcast (groove / ferry / pix trên macOS cũng nhận --arch / --chip: cần --project <tên>).
     --os|--arch|--chip|--plan) fastcast_only=1; forward+=("$1" "${2:-}"); shift 2 || shift ;;
@@ -29,11 +29,11 @@ done
 
 if [ -z "$project" ]; then
   if [ -n "$fastcast_only" ]; then project=fastcast
-  else xd_select 'Build project nào:' 1 'fastcast|Fastcast' 'groove|Groovex' 'ferry|Ferry' 'pix|Pix' 'binx|binx' 'tft-overlay|TFT Overlay' 'materiant|materiant (docs only)'; project="$picked"; fi
+  else xd_select 'Build project nào:' 1 'fastcast|Fastcast' 'groove|Groovex' 'ferry|Ferry' 'pix|Pix' 'binx|binx' 'tft-overlay|TFT Overlay' 'swiftkey|Swiftkey' 'materiant|materiant (docs only)'; project="$picked"; fi
 fi
 case "$project" in
-  fastcast|groove|ferry|pix|binx|tft-overlay|materiant) ;;
-  *) echo "--project: fastcast, groove, ferry, pix, binx, tft-overlay hoặc materiant" >&2; exit 1 ;;
+  fastcast|groove|ferry|pix|binx|tft-overlay|swiftkey|materiant) ;;
+  *) echo "--project: fastcast, groove, ferry, pix, binx, tft-overlay, swiftkey hoặc materiant" >&2; exit 1 ;;
 esac
 script="$root/$project/build.sh"
 [ -f "$script" ] || { echo "Thiếu $project (hoặc $project/build.sh): chạy bash init.sh rồi chọn $project." >&2; exit 1; }

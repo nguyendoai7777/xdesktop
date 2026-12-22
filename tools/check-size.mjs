@@ -15,7 +15,7 @@ import { join, resolve } from 'node:path';
 const CODE_LIMIT = 500;
 const TEST_LIMIT = 800;
 const BASELINE = 'size-baseline.json';
-const SUB_REPOS = ['fastcast', 'materiant', 'groove', 'cloud', 'ferry', 'pix'];
+const SUB_REPOS = ['fastcast', 'materiant', 'groove', 'cloud', 'ferry', 'pix', 'tft-overlay', 'swiftkey'];
 const SKIP = /(^|\/)(vendor|spikes|target)\//;
 
 const args = process.argv.slice(2);

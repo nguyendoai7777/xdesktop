@@ -1,5 +1,5 @@
 ﻿# Build bản release — chỉ hỏi / định tuyến; việc thật nằm ở `<repo>/build.ps1` của từng project. Hỏi project (Fastcast / Groovex /
-# Ferry / Pix / binx / TFT Overlay / materiant docs) rồi gọi sang script của nó; fastcast hỏi tiếp OS → kiến trúc (ô tích, chọn được nhiều) → chip (Enter = máy đang
+# Ferry / Pix / binx / TFT Overlay / Swiftkey / materiant docs) rồi gọi sang script của nó; fastcast hỏi tiếp OS → kiến trúc (ô tích, chọn được nhiều) → chip (Enter = máy đang
 # chạy) → plan (Free / Pro); Windows (fastcast, Groovex) hỏi thêm dạng đóng gói: bản cài `_setup.exe` / bản chạy thẳng `_portable.zip`.
 # Windows / Linux chỉ build x64 (bỏ ARM, chủ dự án 10/11/2026); arm64 chỉ còn ở macOS. Đứng ở gốc workspace:
 #   pwsh ./build.ps1
@@ -9,7 +9,7 @@
 #   pwsh ./build.ps1 -Project groove -Package setup,portable    # Windows: không hỏi dạng đóng gói
 # Groovex: release/groove/groovex_<version>_win_<arch>_{setup.exe,portable.zip}. materiant: chỉ gallery docs, ra
 # release/materiant/materiant-docs.exe. binx: một exe duy nhất, ra release/binx/binx_<version>_win_x64.exe. Ferry:
-# release/ferry/ferry_<version>_win_x64_{setup.exe,portable.zip}. Pix: release/pix/pix_<version>_win_x64_{setup.exe,portable.zip} (cài theo người dùng; `-Draft` khi thiếu cargo-about). Fastcast: release/fastcast/fastcast_<version>_win_<arch>[_avx2][_pro]_portable.zip
+# release/ferry/ferry_<version>_win_x64_{setup.exe,portable.zip}. Pix: release/pix/pix_<version>_win_x64_{setup.exe,portable.zip} (cài theo người dùng; `-Draft` khi thiếu cargo-about). Swiftkey: release/swiftkey/swiftkey_<version>_win_x64_{setup.exe,portable.zip}, như Pix. Fastcast: release/fastcast/fastcast_<version>_win_<arch>[_avx2][_pro]_portable.zip
 # + bản cài NSIS `_setup.exe` (x64 phổ thông). Mỗi tệp kèm `.sha256`. Chỉ build được cho OS đang chạy. macOS / Linux: script của project chuyển sang build.sh.
 param(
     [ValidateSet('windows', 'macos', 'linux')] [string] $Os,
@@ -36,7 +36,7 @@ if (-not $Project) {
 $forward = @{}
 if ($Force) { $forward.Force = $true }
 if ($Draft) {
-    if ($Project -notin 'pix', 'tft-overlay') { throw "$Project không nhận -Draft qua script gốc." }
+    if ($Project -notin 'pix', 'tft-overlay', 'swiftkey') { throw "$Project không nhận -Draft qua script gốc." }
     $forward.Draft = $true
 }
 if ($Package) {

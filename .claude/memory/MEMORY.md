@@ -15,3 +15,4 @@
 - [Worktree dùng chung](worktree-shared-check-branch.md) — session khác có thể đổi nhánh trong cùng worktree: soát nhánh, chỉ add đúng tệp mình sửa
 - [Sửa nhỏ / UI không test, không commit](feedback-small-ui-edits-no-test-commit.md) — sửa thẳng trên checkout master, để chưa commit cho chủ dự án xem
 - [Giữ công cụ đo](feedback-keep-bench-tools.md) — công cụ đo / thử dựng ra thì giữ trong repo + ghi cách dùng, lượt sau dùng lại
+- [Nhãn Low trên xdesktop](windows-low-integrity-label.md) — Windows: exe build trong swiftkey/target chạy mức Low, test ghi Temp bị Access denied, hook phím không ăn

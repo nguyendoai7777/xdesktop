@@ -8,8 +8,9 @@
 // Đóng cửa sổ app (app tự thoát) ⇒ lệnh này thoát theo; Ctrl+C ⇒ đóng app rồi thoát.
 // `--scope <desktop id>` (Linux có systemd): app chạy trong scope riêng `app-xdesktop-<id>-<số>.scope` như GNOME mở app, để
 // trình theo dõi tài nguyên (Mission Center…) hiện app thành dòng riêng thay vì gộp vào terminal đã gọi lệnh.
-// Windows khoá tệp exe đang chạy (cargo báo "failed to remove file … Access is denied") nhưng cho đổi tên: trước khi build lại,
-// exe của app đang mở được đổi thành `<exe>.old-<số>`, xoá khi app cũ đã đóng; build lỗi thì đổi tên lại.
+// Windows khoá tệp exe đang chạy (cargo báo "failed to remove file … Access is denied") nhưng cho đổi tên: trước MỌI lần
+// build (kể cả lần đầu — tiến trình sót từ lần chạy trước còn giữ exe), exe được đổi thành `<exe>.old-<số>`, xoá khi không
+// còn tiến trình giữ; build lỗi thì đổi tên lại.
 // `--also <exe>` (lặp được): exe phụ build cùng lần (app chính bật chúng làm tiến trình con, vd `fst` ⇒ `fastcast-ui`): đổi
 // exe nào cũng mở lại, Windows dời cả chúng. `--tree`: đóng app là đóng cả cây tiến trình con — Unix gửi SIGINT cho cả nhóm
 // tiến trình (như Ctrl+C ở terminal; app chạy nhóm riêng), Windows `taskkill /T`; không có cờ thì chỉ đóng tiến trình app.
@@ -67,10 +68,10 @@ function build() {
 
 const exes = [exe, ...also];
 
-// Windows: dời các exe đang chạy ra chỗ khác để cargo ghi được bản mới. Trả về cặp [exe, tên mới] đã dời.
+// Windows: dời các exe (có thể đang chạy) ra chỗ khác để cargo ghi được bản mới. Trả về cặp [exe, tên mới] đã dời.
 let parked = 0;
 function park() {
-  if (process.platform !== 'win32' || !app) return [];
+  if (process.platform !== 'win32') return [];
   const moved = [];
   for (const file of exes) {
     if (!fs.existsSync(file)) continue;
@@ -101,6 +102,14 @@ function sweep() {
       }
     }
   }
+}
+
+async function buildParked() {
+  const moved = park();
+  const ok = await build();
+  // Build lỗi (hay không ra exe) mà đã dời exe: trả về chỗ cũ để lần sau / lần mở tay vẫn có exe.
+  for (const [file, to] of moved) if (!fs.existsSync(file)) fs.renameSync(to, file);
+  return ok;
 }
 
 // Dấu của mọi exe: đổi một cái là đổi.
@@ -170,10 +179,7 @@ async function rebuild() {
     again = false;
     const before = mtime();
     console.error('watch-run: mã đổi, build lại…');
-    const moved = park();
-    const ok = await build();
-    // Build lỗi (hay không ra exe) mà đã dời exe: trả về chỗ cũ để lần sau / lần mở tay vẫn có exe.
-    for (const [file, to] of moved) if (!fs.existsSync(file)) fs.renameSync(to, file);
+    const ok = await buildParked();
     if (!ok) console.error('watch-run: build lỗi, giữ app đang chạy; sửa rồi lưu lại.');
     else if (mtime() === before) console.error('watch-run: exe không đổi, không mở lại.');
     else {
@@ -205,7 +211,7 @@ process.on('SIGINT', quit);
 process.on('SIGTERM', quit);
 
 sweep();
-if (!(await build())) process.exit(1);
+if (!(await buildParked())) process.exit(1);
 launch();
 for (const dir of watchDirs) {
   if (!fs.existsSync(dir)) continue;
